@@ -6,7 +6,7 @@ const useEffect = React.useEffect;
 const useRef = React.useRef;
 
 const fetchArtwork = () =>
-  run("nowplaying-cli get artworkMIMEType artworkData")
+  run("media-control get | jq -r -c '.artworkMimeType, .artworkData'")
     .then((output) => {
       const [mimeType, data] = output.split("\n");
       if (mimeType === "null" || data === "null") {
@@ -20,10 +20,10 @@ const runHook = () =>
   run('eval "${NOW_PLAYING_WIDGET_HOOK}"').catch((e) => {
     throw new Error(`Failed to run hook: ${e}`);
   });
-const togglePlayPause = () => run("nowplaying-cli togglePlayPause");
-const nextTrack = () => run("nowplaying-cli next");
-const previousTrack = () => run("nowplaying-cli previous");
-const seekTrack = (time) => run(`nowplaying-cli seek ${time}`);
+const togglePlayPause = () => run("media-control toggle-play-pause");
+const nextTrack = () => run("media-control next-track");
+const previousTrack = () => run("media-control previous-track");
+const seekTrack = (time) => run(`media-control seek ${time}`);
 
 const secondsToStr = (seconds) => {
   const hours = Math.floor(seconds / 3600);
@@ -437,8 +437,8 @@ const Widget = ({ nowplaying_info }) => {
 };
 
 export const className = style;
-export const command =
-  "nowplaying-cli get title artist album duration elapsedTime playbackRate";
+export const command = "media-control get \
+  | jq -r -c '.title, .artist, .album, .duration, .elapsedTime, .playbackRate'";
 export const refreshFrequency = 1000;
 export const render = (nowplaying_info) => {
   if (nowplaying_info == null) return null;
